@@ -1,38 +1,68 @@
-# trpo-pr12-Nandysheva
+# Практическая работа №12. Vue 3. Options API. Компоненты, состояние и проверка корректности
 
-This template should help get you started developing with Vue 3 in Vite.
+**Дисциплина:** Технологии разработки программного обеспечения (ТРПО)  
+**Результат работы:** Одностраничное Vue 3 приложение (менеджер задач) на основе Options API с разделением на компоненты (`App`, `FilterPanel`, `ItemList`, `ItemCard`), реактивной фильтрацией, формой создания записей с валидацией и обработкой интерфейсных состояний (`loading`, `error`, `empty`, `success`).
 
-## Recommended IDE Setup
+---
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## Требования к окружению и запуск проекта
 
-## Recommended Browser Setup
+Для запуска проекта требуется **Node.js** версии 18.3+ и менеджер пакетов **npm**.
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
-npm install
+### Команда инициализации проекта
+```bash
+npm create vue@latest trpo-pr12-student
 ```
 
-### Compile and Hot-Reload for Development
+### Инструкция по чистому запуску
+1. Клонируйте репозиторий и перейдите в директорию проекта:
+   ```bash
+   git clone <URL_ВАШЕГО_РЕПОЗИТОРИЯ>
+   cd trpo-pr12-Nandysheva
+   ```
+2. Установите зависимости:
+   ```bash
+   npm install
+   ```
+3. Запустите приложение в режиме разработки:
+   ```bash
+   npm run dev
+   ```
+4. Выполните тестовую сборку для production:
+   ```bash
+   npm run build
+   ```
 
-```sh
-npm run dev
+---
+
+## Структура каталогов
+
+```text
+trpo-pr12-student/
+├── src/
+│   ├── assets/
+│   │   └── main.css           # Стили интерфейса и состояний
+│   ├── components/
+│   │   ├── FilterPanel.vue    # Панель кнопок фильтрации
+│   │   ├── ItemCard.vue       # Карточка одной задачи
+│   │   └── ItemList.vue       # Список карточек задач
+│   ├── data/
+│   │   ├── filters.json       # Исходный список фильтров
+│   │   ├── items.json         # Исходный массив задач
+│   │   └── ui_states.json     # Сценарии состояний интерфейса
+│   ├── App.vue                # Корневой компонент (владелец состояния)
+│   └── main.js                # Точка входа приложения
+├── index.html
+├── package.json
+└── README.md
 ```
 
-### Compile and Minify for Production
+---
 
-```sh
-npm run build
-```
+## Способ загрузки и использования данных
+
+Исходные файлы `items.json`, `filters.json` и `ui_states.json` размещены в директории `src/data/` и подключаются как локальные ES-модули. 
+
+**Почему выбран этот подход:** локальный импорт через сборщик Vite гарантирует корректную работу приложения при чистом запуске без необходимости поднимать отдельный backend-сервер и исключает ошибки CORS при открытии проекта. Поле `id` используется в качестве устойчивого ключа (`:key="item.id"`) и идентификатора при выборе/удалении, а `title` и `status` — для отображения пользователю.
+
+---
