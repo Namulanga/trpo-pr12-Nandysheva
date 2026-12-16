@@ -1,91 +1,116 @@
 <template>
-  <div class="container">
-    <header class="app-header">
-      <h1>Менеджер задач (Vue 3 Options API)</h1>
-      <p class="subtitle">Практическая работа №12 — ТРПО</p>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <span class="topbar-title">Практическая работа 12</span>
+        <span class="topbar-tag">ТРПО</span>
+      </div>
     </header>
 
-    <!-- Панель воспроизведения состояний из ui_states.json -->
-    <section class="panel state-tester">
-      <span class="label">Тест состояний UI (ui_states.json):</span>
-      <div class="btn-group">
-        <button
-          v-for="st in uiStates"
-          :key="st.state"
-          type="button"
-          class="state-btn"
-          :class="{ active: currentUiState === st.state }"
-          @click="applyUiState(st)"
-        >
-          {{ st.state }}
-        </button>
-      </div>
-    </section>
+    <main class="container">
+      <!-- Главная карточка (Hero) -->
+      <section class="card hero-card">
+        <span class="pill-badge">менеджер задач · Options API</span>
+        <h1>Vue 3. Options API. Компоненты, состояние и проверка корректности</h1>
+        <p class="muted">
+          Данные загружаются из dataset (items.json, filters.json, ui_states.json).
+        </p>
 
-    <!-- Форма создания новой задачи с проверкой обязательного поля -->
-    <section class="panel">
-      <h2>Новая задача</h2>
-      <form class="task-form" @submit.prevent="addItem" novalidate>
-        <div class="form-group">
-          <input
-            v-model="newTitle"
-            type="text"
-            placeholder="Введите название задачи..."
-            :class="{ 'input-error': formError }"
-          />
-          <span v-if="formError" class="error-text">{{ formError }}</span>
+        <!-- Переключатель состояний UI из ui_states.json -->
+        <div class="state-bar">
+          <span class="state-label">Состояние UI:</span>
+          <button
+            v-for="st in uiStates"
+            :key="st.state"
+            type="button"
+            class="chip-btn"
+            :class="{ active: currentUiState === st.state }"
+            @click="applyUiState(st)"
+          >
+            {{ st.state }}
+          </button>
+        </div>
+      </section>
+
+      <!-- 3 карточки сводки как на макете -->
+      <section class="summary-grid">
+        <div class="card summary-card">
+          <h2>Всего задач</h2>
+          <p class="accent-value">{{ totalCount }} в dataset</p>
         </div>
 
-        <select v-model="newStatus">
-          <option value="new">Новая (new)</option>
-          <option value="doing">В работе (doing)</option>
-          <option value="done">Готово (done)</option>
-        </select>
+        <div class="card summary-card">
+          <h2>Фильтр</h2>
+          <p class="accent-value">{{ activeFilterTitle }} ({{ filteredCount }})</p>
+        </div>
 
-        <select v-model.number="newPriority">
-          <option :value="1">Приоритет 1</option>
-          <option :value="2">Приоритет 2</option>
-          <option :value="3">Приоритет 3</option>
-        </select>
+        <div class="card summary-card">
+          <h2>Выбрано</h2>
+          <p class="accent-value">
+            {{ selectedId !== null ? `Задача #${selectedId}` : 'не выбрана' }}
+          </p>
+        </div>
+      </section>
 
-        <button type="submit" class="btn-primary">Добавить</button>
-      </form>
-    </section>
+      <!-- Форма добавления и фильтры -->
+      <section class="card">
+        <div class="controls-header">
+          <FilterPanel
+            :filters="filters"
+            :active-filter="currentFilter"
+            @change-filter="setFilter"
+          />
+        </div>
 
-    <!-- Панель фильтров и счётчики -->
-    <section class="panel toolbar">
-      <FilterPanel
-        :filters="filters"
-        :active-filter="currentFilter"
-        @change-filter="setFilter"
-      />
-      <div class="counters">
-        Показано: <strong>{{ filteredCount }}</strong> из <strong>{{ totalCount }}</strong>
-        <span v-if="selectedId !== null"> | Выбрана ID: <strong>{{ selectedId }}</strong></span>
-      </div>
-    </section>
+        <form class="task-form" @submit.prevent="addItem" novalidate>
+          <div class="form-group">
+            <input
+              v-model="newTitle"
+              type="text"
+              placeholder="Название новой задачи..."
+              :class="{ 'input-error': formError }"
+            />
+            <span v-if="formError" class="error-text">{{ formError }}</span>
+          </div>
 
-    <!-- Вывод интерфейсных состояний через v-if -->
-    <main class="content-area">
-      <div v-if="isLoading" class="state-box state-loading">
-        Загрузка данных из dataset...
-      </div>
+          <select v-model="newStatus">
+            <option value="new">Новая</option>
+            <option value="doing">В работе</option>
+            <option value="done">Готово</option>
+          </select>
 
-      <div v-else-if="errorMessage" class="state-box state-error">
-        <strong>Ошибка:</strong> {{ errorMessage }}
-      </div>
+          <select v-model.number="newPriority">
+            <option :value="1">Приоритет 1</option>
+            <option :value="2">Приоритет 2</option>
+            <option :value="3">Приоритет 3</option>
+          </select>
 
-      <div v-else-if="filteredItems.length === 0" class="state-box state-empty">
-        Список задач пуст. Измените фильтр или добавьте новую задачу.
-      </div>
+          <button type="submit" class="btn-primary">Добавить задачу</button>
+        </form>
+      </section>
 
-      <ItemList
-        v-else
-        :items="filteredItems"
-        :selected-id="selectedId"
-        @select="selectItem"
-        @remove="removeItem"
-      />
+      <!-- Нижний блок со списком / состояниями -->
+      <section class="card">
+        <div v-if="isLoading" class="state-box">
+          Загрузка данных из dataset...
+        </div>
+
+        <div v-else-if="errorMessage" class="state-box state-error">
+          Ошибка: {{ errorMessage }}
+        </div>
+
+        <div v-else-if="filteredItems.length === 0" class="state-box">
+          Нет задач для отображения.
+        </div>
+
+        <ItemList
+          v-else
+          :items="filteredItems"
+          :selected-id="selectedId"
+          @select="selectItem"
+          @remove="removeItem"
+        />
+      </section>
     </main>
   </div>
 </template>
@@ -132,6 +157,10 @@ export default {
     },
     filteredCount() {
       return this.filteredItems.length;
+    },
+    activeFilterTitle() {
+      const found = this.filters.find((f) => f.id === this.currentFilter);
+      return found ? found.title : 'Все';
     }
   },
   mounted() {
@@ -165,7 +194,7 @@ export default {
     addItem() {
       const cleanTitle = this.newTitle.trim();
       if (!cleanTitle) {
-        this.formError = 'Поле названия обязательно для заполнения';
+        this.formError = 'Введите название задачи';
         return;
       }
 
@@ -196,7 +225,7 @@ export default {
         this.errorMessage = '';
       } else if (stateObj.state === 'error') {
         this.isLoading = false;
-        this.errorMessage = stateObj.message || 'Неизвестная ошибка';
+        this.errorMessage = stateObj.message || 'Test error';
       } else if (stateObj.state === 'empty') {
         this.isLoading = false;
         this.errorMessage = '';
